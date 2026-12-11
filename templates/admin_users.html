@@ -1,0 +1,66 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import csrf, timestamp, pager %}
+{% block title %}User management{% endblock %}
+{% block page_title %}User management{% endblock %}
+{% block app_content %}
+<div class="sg-card mb-3">
+  <form method="get" class="row g-2 align-items-end" role="search">
+    <div class="col-md-6"><label class="form-label" for="q">Search</label>
+      <input class="form-control" id="q" name="q" value="{{ q }}" maxlength="60" placeholder="Name, username or email"></div>
+    <div class="col-md-3"><label class="form-label" for="status">Show</label>
+      <select class="form-select" id="status" name="status">
+        {% for value, label in [('all', 'All users'), ('active', 'Active'), ('inactive', 'Deactivated'), ('locked', 'Locked'), ('admin', 'Administrators')] %}
+        <option value="{{ value }}" {{ 'selected' if status == value }}>{{ label }}</option>
+        {% endfor %}
+      </select></div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-neon flex-grow-1" type="submit"><i class="fa-solid fa-filter"></i> Apply</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin.users') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="sg-card">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h3 class="card-title mb-0">{{ pagination.total }} user(s)</h3>
+    {{ pager(pagination, 'admin.users', q=q, status=status) }}
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle sg-table mb-0">
+      <thead><tr><th>User</th><th>Role</th><th>Status</th><th>2FA</th><th>Failed</th><th>Last sign-in</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for u in pagination.items %}
+        <tr>
+          <td><strong>{{ u.full_name }}</strong><div class="small text-secondary"><span class="mono">@{{ u.username }}</span> - {{ u.email }}</div></td>
+          <td>{{ u.role|capitalize }}</td>
+          <td>
+            {% if not u.is_active_account %}<span class="badge badge-soft-secondary">Deactivated</span>
+            {% elif u.is_locked %}<span class="badge badge-soft-danger">Locked ({{ u.lock_minutes_remaining }} min)</span>
+            {% else %}<span class="badge badge-soft-success">Active</span>{% endif %}
+          </td>
+          <td>{{ 'On' if u.totp_enabled else 'Off' }}</td>
+          <td>{{ u.failed_attempts }}</td>
+          <td>{{ timestamp(u.last_login_at) }}</td>
+          <td class="text-end">
+            <div class="d-inline-flex gap-1">
+              {% if u.is_locked or u.failed_attempts %}
+              <form method="post" action="{{ url_for('admin.unlock_user', user_id=u.id) }}">{{ csrf() }}
+                <button class="btn btn-sm btn-outline-neon" type="submit"><i class="fa-solid fa-lock-open"></i> Unlock</button></form>
+              {% endif %}
+              {% if u.id != current_user.id %}
+              <form method="post" action="{{ url_for('admin.toggle_active', user_id=u.id) }}" data-confirm="{{ 'Deactivate' if u.is_active_account else 'Activate' }} {{ u.username }}?">{{ csrf() }}
+                {% if u.is_active_account %}<button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-user-slash"></i> Deactivate</button>
+                {% else %}<button class="btn btn-sm btn-outline-success" type="submit"><i class="fa-solid fa-user-check"></i> Activate</button>{% endif %}
+              </form>
+              {% else %}<span class="small text-secondary align-self-center">You</span>{% endif %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-secondary py-4">No users match this search.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

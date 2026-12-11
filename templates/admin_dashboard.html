@@ -1,0 +1,86 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import timestamp, sev_badge %}
+{% block title %}Admin overview{% endblock %}
+{% block page_title %}Admin overview{% endblock %}
+{% block vendor_scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
+{% block app_content %}
+<form method="get" action="{{ url_for('admin.users') }}" class="row g-2 mb-4" role="search">
+  <div class="col-md"><label class="visually-hidden" for="q">Find a user</label>
+    <input class="form-control" id="q" name="q" maxlength="60" placeholder="Find a user by name, username or email"></div>
+  <div class="col-md-auto"><button class="btn btn-neon" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search users</button></div>
+</form>
+
+<div class="row g-3 mb-3">
+  {% for label, value, note, tone in [
+    ('Registered users', stats.total_users, 'All accounts', ''),
+    ('Active users', stats.active_users, 'Allowed to sign in', 'success'),
+    ('Locked accounts', stats.locked, 'Waiting out a lockout', 'danger' if stats.locked else ''),
+    ('Login attempts', stats.attempts, stats.failed_24h ~ ' failed in the last 24 hours', ''),
+    ('Two-factor enabled', stats.twofa, 'Accounts using an authenticator', 'info')
+  ] %}
+  <div class="col-sm-6 col-xl">
+    <div class="sg-card stat">
+      <div class="stat-label">{{ label }}</div>
+      <div class="stat-value {{ 'text-' ~ tone if tone }}">{{ value }}</div>
+      <div class="stat-note">{{ note }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Sign-ins in the last 7 days</h3>
+      <canvas id="loginChart" height="130" role="img" aria-label="Successful and failed sign-ins per day" data-chart='{{ chart|tojson }}'></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Events by severity</h3>
+      <canvas id="severityChart" height="190" role="img" aria-label="Security events by severity" data-chart='{{ severity_chart|tojson }}'></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="sg-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3 class="card-title mb-0">Recent activity</h3>
+        <a class="small" href="{{ url_for('admin.logs') }}">All logs</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle sg-table mb-0">
+          <thead><tr><th>When</th><th>Level</th><th>Event</th><th>User</th><th>Address</th></tr></thead>
+          <tbody>
+          {% for e in recent %}
+            <tr>
+              <td>{{ timestamp(e.created_at) }}</td>
+              <td>{{ sev_badge(e.severity) }}</td>
+              <td><span class="mono">{{ e.event_type }}</span><div class="small text-secondary">{{ e.description }}</div></td>
+              <td>{{ e.user.username if e.user else '-' }}</td>
+              <td class="mono">{{ e.ip_address or '-' }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="text-secondary py-3">No events yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Most failed sign-ins (24 h)</h3>
+      <ul class="list-unstyled mb-0 ip-list">
+        {% for ip, count in top_ips %}
+        <li><span class="mono">{{ ip }}</span><span class="badge badge-soft-danger">{{ count }} failed</span></li>
+        {% else %}
+        <li class="text-secondary">No failed sign-ins in the last 24 hours.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

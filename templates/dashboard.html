@@ -1,0 +1,136 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import timestamp %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block vendor_scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>{% endblock %}
+{% block app_content %}
+<div class="mb-4">
+  <h2 class="welcome">Welcome back, {{ current_user.full_name.split()[0] }}.</h2>
+  <p class="text-secondary mb-0">Signed in as <span class="mono">@{{ current_user.username }}</span> from <span class="mono">{{ current_user.last_login_ip or 'unknown' }}</span>.</p>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-xl-3">
+    <div class="sg-card stat">
+      <div class="stat-label">Login attempts</div>
+      <div class="stat-value">{{ stats.total }}</div>
+      <div class="stat-note"><span class="text-success">{{ stats.success }} successful</span>, <span class="text-danger">{{ stats.failed }} failed</span></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sg-card stat">
+      <div class="stat-label">Last login</div>
+      <div class="stat-value stat-small">{{ timestamp(current_user.previous_login_at, "First sign-in") }}</div>
+      <div class="stat-note">This session began {{ timestamp(current_user.last_login_at) }}</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sg-card stat">
+      <div class="stat-label">Account security</div>
+      <div class="stat-value text-{{ overview.tone }}">{{ overview.level }}</div>
+      <div class="progress mt-2" role="progressbar" aria-valuenow="{{ overview.score }}" aria-valuemin="0" aria-valuemax="100" aria-label="Security score">
+        <div class="progress-bar bg-{{ overview.tone }}" data-width="{{ overview.score }}"></div>
+      </div>
+      <div class="stat-note">Score {{ overview.score }} of 100</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="sg-card stat">
+      <div class="stat-label">Two-factor authentication</div>
+      {% if current_user.totp_enabled %}
+      <div class="stat-value text-success">Enabled</div>
+      <div class="stat-note">{{ recovery_left }} recovery code(s) left</div>
+      {% else %}
+      <div class="stat-value text-warning">Off</div>
+      <div class="stat-note"><a href="{{ url_for('user.setup_2fa') }}">Turn it on</a> to protect this account</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Sign-ins in the last 7 days</h3>
+      <canvas id="loginChart" height="130" role="img" aria-label="Successful and failed sign-ins per day" data-chart='{{ chart|tojson }}'></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Security checklist</h3>
+      <ul class="checklist list-unstyled mb-0">
+        {% for item in overview.checks %}
+        <li class="{{ 'ok' if item.ok else 'todo' }}"><i class="fa-solid {{ 'fa-circle-check' if item.ok else 'fa-circle-xmark' }}"></i> {{ item.label }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-4">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Your information</h3>
+      <dl class="info-list mb-3">
+        <dt>Full name</dt><dd>{{ current_user.full_name }}</dd>
+        <dt>Username</dt><dd class="mono">{{ current_user.username }}</dd>
+        <dt>Email</dt><dd>{{ current_user.email }}</dd>
+        <dt>Role</dt><dd>{{ current_user.role|capitalize }}</dd>
+        <dt>Member since</dt><dd>{{ timestamp(current_user.created_at) }}</dd>
+        <dt>Password changed</dt><dd>{{ timestamp(current_user.password_changed_at) }}</dd>
+      </dl>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-neon btn-sm" href="{{ url_for('user.profile') }}">Profile settings</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('user.change_password') }}">Change password</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Recent login history</h3>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle sg-table mb-0">
+          <thead><tr><th>When</th><th>Result</th><th>Address</th><th>Detail</th></tr></thead>
+          <tbody>
+          {% for a in recent %}
+            <tr>
+              <td>{{ timestamp(a.created_at) }}</td>
+              <td>{% if a.success %}<span class="badge badge-soft-success">success</span>{% else %}<span class="badge badge-soft-danger">failed</span>{% endif %}</td>
+              <td class="mono">{{ a.ip_address }}</td>
+              <td class="text-secondary">{{ a.reason|replace('_', ' ') }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="text-secondary py-3">No sign-ins recorded yet.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sg-card">
+  <h3 class="card-title">Search your activity</h3>
+  <form method="get" action="{{ url_for('user.dashboard') }}" class="row g-2 mb-3" role="search">
+    <div class="col-md"><label class="visually-hidden" for="q">Search</label>
+      <input class="form-control" id="q" name="q" value="{{ q }}" maxlength="60" placeholder="Search by address, browser, result or event (for example: failed, 2fa, locked)"></div>
+    <div class="col-md-auto"><button class="btn btn-neon" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button></div>
+  </form>
+  {% if results is not none %}
+    <p class="text-secondary">Results for <strong>{{ q }}</strong>: {{ results.attempts|length }} sign-in attempt(s), {{ results.events|length }} security event(s).</p>
+    {% if results.attempts %}
+    <h4 class="h6">Sign-in attempts</h4>
+    <ul class="list-unstyled result-list">
+      {% for a in results.attempts %}<li>{{ timestamp(a.created_at) }} <span class="mono">{{ a.ip_address }}</span> {{ 'success' if a.success else 'failed' }} - {{ a.reason|replace('_', ' ') }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if results.events %}
+    <h4 class="h6">Security events</h4>
+    <ul class="list-unstyled result-list">
+      {% for e in results.events %}<li>{{ timestamp(e.created_at) }} <span class="mono">{{ e.event_type }}</span> - {{ e.description }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if not results.attempts and not results.events %}<p class="mb-0">Nothing matched. Try a shorter search term.</p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

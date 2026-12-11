@@ -1,0 +1,15 @@
+{% extends "auth_layout.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Admin sign in{% endblock %}
+{% block side_headline %}Administrator access is checked on every request.{% endblock %}
+{% block side_text %}This portal accepts administrator accounts only. Attempts by other accounts are logged as security events.{% endblock %}
+{% block auth_form %}
+<h1 class="auth-title">Admin portal</h1>
+<p class="text-secondary">Standard users should <a href="{{ url_for('auth.login') }}">sign in here</a>.</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.identifier, "Admin username or email", "username") }}
+  {{ field(form.password, "Password", "current-password") }}
+  <button class="btn btn-neon w-100" type="submit"><i class="fa-solid fa-user-shield"></i> Sign in as administrator</button>
+</form>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import timestamp, sev_badge, pager %}
+{% block title %}Security logs{% endblock %}
+{% block page_title %}Security activity logs{% endblock %}
+{% block app_content %}
+<ul class="nav nav-pills sg-tabs mb-3">
+  <li class="nav-item"><a class="nav-link {{ 'active' if view == 'events' }}" href="{{ url_for('admin.logs') }}">Security events</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if view == 'attempts' }}" href="{{ url_for('admin.logs', view='attempts') }}">Login attempts</a></li>
+</ul>
+
+<div class="sg-card mb-3">
+  <form method="get" class="row g-2 align-items-end" role="search">
+    <input type="hidden" name="view" value="{{ view }}">
+    <div class="col-md-4"><label class="form-label" for="q">Search</label>
+      <input class="form-control" id="q" name="q" value="{{ q }}" maxlength="60" placeholder="Text, address or event name"></div>
+    {% if view == 'events' %}
+    <div class="col-md-3"><label class="form-label" for="severity">Level</label>
+      <select class="form-select" id="severity" name="severity">
+        <option value="">All levels</option>
+        {% for s in ['info', 'warning', 'critical'] %}<option value="{{ s }}" {{ 'selected' if severity == s }}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-3"><label class="form-label" for="event">Event type</label>
+      <select class="form-select" id="event" name="event">
+        <option value="">All events</option>
+        {% for t in event_types %}<option value="{{ t }}" {{ 'selected' if event_type == t }}>{{ t }}</option>{% endfor %}
+      </select></div>
+    {% else %}
+    <div class="col-md-3"><label class="form-label" for="result">Result</label>
+      <select class="form-select" id="result" name="result">
+        <option value="">All results</option>
+        <option value="success" {{ 'selected' if result == 'success' }}>Successful</option>
+        <option value="failed" {{ 'selected' if result == 'failed' }}>Failed</option>
+      </select></div>
+    {% endif %}
+    <div class="col-md-2"><button class="btn btn-neon w-100" type="submit"><i class="fa-solid fa-filter"></i> Filter</button></div>
+  </form>
+</div>
+
+<div class="sg-card">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h3 class="card-title mb-0">{{ pagination.total }} record(s)</h3>
+    {{ pager(pagination, 'admin.logs', view=view, q=q, severity=severity, event=event_type, result=result) }}
+  </div>
+  <div class="table-responsive">
+  {% if view == 'events' %}
+    <table class="table table-sm align-middle sg-table mb-0">
+      <thead><tr><th>When</th><th>Level</th><th>Event</th><th>User</th><th>Address</th></tr></thead>
+      <tbody>
+      {% for e in pagination.items %}
+        <tr>
+          <td>{{ timestamp(e.created_at) }}</td>
+          <td>{{ sev_badge(e.severity) }}</td>
+          <td><span class="mono">{{ e.event_type }}</span><div class="small text-secondary">{{ e.description }}</div></td>
+          <td>{{ e.user.username if e.user else '-' }}</td>
+          <td class="mono">{{ e.ip_address or '-' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="text-secondary py-4">No events match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <table class="table table-sm align-middle sg-table mb-0">
+      <thead><tr><th>When</th><th>Result</th><th>Entered</th><th>Account</th><th>Address</th><th>Reason</th></tr></thead>
+      <tbody>
+      {% for a in pagination.items %}
+        <tr>
+          <td>{{ timestamp(a.created_at) }}</td>
+          <td>{% if a.success %}<span class="badge badge-soft-success">success</span>{% else %}<span class="badge badge-soft-danger">failed</span>{% endif %}</td>
+          <td class="mono text-break">{{ a.identifier }}</td>
+          <td>{{ a.user.username if a.user else 'not found' }}</td>
+          <td class="mono">{{ a.ip_address }}</td>
+          <td class="text-secondary">{{ a.reason|replace('_', ' ') }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-secondary py-4">No attempts match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "auth_layout.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Two-factor verification{% endblock %}
+{% block side_headline %}A stolen password is not enough.{% endblock %}
+{% block side_text %}Open your authenticator app and enter the current 6-digit code. Codes change every 30 seconds and can be used once.{% endblock %}
+{% block auth_form %}
+<h1 class="auth-title">Enter your code</h1>
+<p class="text-secondary">Type the 6-digit code from your authenticator app, or one of your recovery codes.</p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.code, "123456", "one-time-code", "Recovery codes look like ABCDE-FGHJK", "text", "20") }}
+  <button class="btn btn-neon w-100" type="submit"><i class="fa-solid fa-shield-check"></i> Verify and sign in</button>
+</form>
+<p class="small text-secondary mt-4 mb-0">Wrong account? <a href="{{ url_for('auth.login') }}">Start again</a>. Failed codes count toward the account lockout.</p>
+{% endblock %}

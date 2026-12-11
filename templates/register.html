@@ -1,0 +1,21 @@
+{% extends "auth_layout.html" %}
+{% from "_macros.html" import field, strength_meter %}
+{% block title %}Create account{% endblock %}
+{% block side_headline %}Create an account that is hard to take over.{% endblock %}
+{% block side_text %}Your password needs 12 or more characters with mixed case, a number and a symbol. Turn on two-factor sign-in after you register.{% endblock %}
+{% block auth_form %}
+<h1 class="auth-title">Create your account</h1>
+<p class="text-secondary">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.full_name, "Ada Lovelace", "name") }}
+  <div class="row g-3">
+    <div class="col-md-6">{{ field(form.username, "ada_l", "username", "3-30 letters, numbers, . _ -") }}</div>
+    <div class="col-md-6">{{ field(form.email, "ada@example.com", "email") }}</div>
+  </div>
+  {{ field(form.password, "At least 12 characters", "new-password") }}
+  {{ strength_meter(form.password.id) }}
+  {{ field(form.confirm_password, "Repeat the password", "new-password") }}
+  <button class="btn btn-neon w-100" type="submit"><i class="fa-solid fa-user-plus"></i> Create account</button>
+</form>
+{% endblock %}

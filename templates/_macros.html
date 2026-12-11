@@ -1,0 +1,52 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro field(f, placeholder="", autocomplete="off", hint="", inputmode="", maxlength="") %}
+{% set attrs = {"class_": "form-control" ~ (" is-invalid" if f.errors else ""), "placeholder": placeholder, "autocomplete": autocomplete} %}
+{% if inputmode %}{% set _ = attrs.update({"inputmode": inputmode}) %}{% endif %}
+{% if maxlength %}{% set _ = attrs.update({"maxlength": maxlength}) %}{% endif %}
+<div class="mb-3">
+  <label class="form-label" for="{{ f.id }}">{{ f.label.text }}</label>
+  {% if f.type == "PasswordField" %}
+  <div class="input-group">
+    {{ f(**attrs) }}
+    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="{{ f.id }}" aria-label="Show or hide password"><i class="fa-solid fa-eye"></i></button>
+  </div>
+  {% else %}
+  {{ f(**attrs) }}
+  {% endif %}
+  {% if hint %}<div class="form-text">{{ hint }}</div>{% endif %}
+  {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro strength_meter(target) %}
+<div class="strength mb-3" data-strength-for="{{ target }}" aria-live="polite">
+  <div class="strength-bar" data-level="0"><span></span><span></span><span></span><span></span></div>
+  <div class="small mt-1">Password strength: <strong class="strength-text">type a password</strong></div>
+  <ul class="strength-rules small list-unstyled mb-0 mt-2">
+    <li data-rule="length"><i class="fa-regular fa-circle"></i> At least 12 characters</li>
+    <li data-rule="lower"><i class="fa-regular fa-circle"></i> A lowercase letter</li>
+    <li data-rule="upper"><i class="fa-regular fa-circle"></i> An uppercase letter</li>
+    <li data-rule="digit"><i class="fa-regular fa-circle"></i> A number</li>
+    <li data-rule="symbol"><i class="fa-regular fa-circle"></i> A symbol such as ! @ # $</li>
+  </ul>
+</div>
+{% endmacro %}
+
+{% macro timestamp(dt, empty="never") %}{% if dt %}<time datetime="{{ dt.isoformat() }}Z">{{ dt.strftime('%d %b %Y, %H:%M') }} UTC</time>{% else %}<span class="text-secondary">{{ empty }}</span>{% endif %}{% endmacro %}
+
+{% macro sev_badge(s) %}<span class="badge badge-soft-{{ {'info': 'info', 'warning': 'warning', 'critical': 'danger'}.get(s, 'info') }}">{{ s }}</span>{% endmacro %}
+
+{% macro pager(pagination, endpoint) %}
+{% if pagination.pages > 1 %}
+<nav aria-label="Pagination"><ul class="pagination pagination-sm mb-0">
+  {% for p in pagination.iter_pages(left_edge=1, left_current=1, right_current=2, right_edge=1) %}
+    {% if p %}
+    <li class="page-item {{ 'active' if p == pagination.page }}"><a class="page-link" href="{{ url_for(endpoint, page=p, **kwargs) }}">{{ p }}</a></li>
+    {% else %}
+    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+    {% endif %}
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endmacro %}

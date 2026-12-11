@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body_class %}auth-page{% endblock %}
+{% block shell %}
+<div class="auth-wrap">
+  <aside class="auth-side">
+    <a class="brand" href="{{ url_for('main.index') }}"><i class="fa-solid fa-shield-halved"></i> SecureGate</a>
+    <div>
+      <h2 class="auth-headline">{% block side_headline %}Three wrong passwords and the door stays shut.{% endblock %}</h2>
+      <p class="text-secondary">{% block side_text %}Accounts lock for 15 minutes after three failed attempts. Every attempt is recorded, so nothing happens quietly.{% endblock %}</p>
+    </div>
+    <ul class="list-unstyled auth-points">
+      <li><i class="fa-solid fa-key"></i> Passwords stored as salted scrypt hashes</li>
+      <li><i class="fa-solid fa-mobile-screen"></i> Authenticator-app two-factor sign-in</li>
+      <li><i class="fa-solid fa-clock"></i> Sessions end after 15 idle minutes</li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-card">
+      {% include "_flash.html" %}
+      {% block auth_form %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

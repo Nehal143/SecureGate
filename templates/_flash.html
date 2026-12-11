@@ -1,0 +1,9 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+{% set cat = category if category in ['success', 'danger', 'warning', 'info'] else 'info' %}
+<div class="alert alert-{{ cat }} d-flex align-items-start gap-2" role="alert">
+  <i class="fa-solid {{ {'success': 'fa-circle-check', 'danger': 'fa-circle-exclamation', 'warning': 'fa-triangle-exclamation', 'info': 'fa-circle-info'}[cat] }} mt-1"></i>
+  <div>{{ message }}</div>
+</div>
+{% endfor %}
+{% endwith %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block body_class %}app-page{% endblock %}
+{% block shell %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand sidebar-brand" href="{{ url_for('main.index') }}"><i class="fa-solid fa-shield-halved"></i> SecureGate</a>
+    {% set ep = request.endpoint or '' %}
+    <nav class="sidebar-nav">
+      {% if current_user.is_admin %}
+      <div class="sidebar-group">Administration</div>
+      <a class="{{ 'active' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}"><i class="fa-solid fa-gauge-high"></i> Admin overview</a>
+      <a class="{{ 'active' if ep == 'admin.users' }}" href="{{ url_for('admin.users') }}"><i class="fa-solid fa-users"></i> User management</a>
+      <a class="{{ 'active' if ep == 'admin.logs' }}" href="{{ url_for('admin.logs') }}"><i class="fa-solid fa-clipboard-list"></i> Security logs</a>
+      <div class="sidebar-group">My account</div>
+      {% endif %}
+      <a class="{{ 'active' if ep == 'user.dashboard' }}" href="{{ url_for('user.dashboard') }}"><i class="fa-solid fa-house"></i> Dashboard</a>
+      <a class="{{ 'active' if ep == 'user.profile' }}" href="{{ url_for('user.profile') }}"><i class="fa-solid fa-id-card"></i> Profile</a>
+      <a class="{{ 'active' if ep in ('user.security', 'user.setup_2fa') }}" href="{{ url_for('user.security') }}"><i class="fa-solid fa-mobile-screen-button"></i> Two-factor auth</a>
+      <a class="{{ 'active' if ep == 'user.change_password' }}" href="{{ url_for('user.change_password') }}"><i class="fa-solid fa-key"></i> Change password</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <span class="avatar">{{ current_user.full_name[:1] | upper }}</span>
+        <span class="text-truncate"><strong class="d-block text-truncate">{{ current_user.full_name }}</strong><small class="text-secondary">@{{ current_user.username }}</small></span>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+      </form>
+    </div>
+  </aside>
+  <div class="app-main">
+    <header class="topbar">
+      <button class="btn btn-outline-secondary btn-sm d-lg-none" id="sidebar-toggle" type="button" aria-label="Open menu" aria-controls="sidebar"><i class="fa-solid fa-bars"></i></button>
+      <h1 class="topbar-title">{% block page_title %}{% endblock %}</h1>
+      <div class="session-timer" title="Your session ends after inactivity">
+        <i class="fa-regular fa-clock"></i> Session ends in <span id="session-timer">--:--</span>
+      </div>
+    </header>
+    <main id="main" class="app-content">
+      {% include "_flash.html" %}
+      {% block app_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

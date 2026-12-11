@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="error-page text-center">
+  <div class="error-code">403</div>
+  <h1 class="h3">Access denied</h1>
+  <p class="text-secondary mx-auto error-text">Your account does not have permission to open this page. The attempt has been recorded in the security log.</p>
+  <a class="btn btn-neon" href="{{ url_for('user.dashboard') if current_user else url_for('main.index') }}">{{ 'Back to my dashboard' if current_user else 'Back to home' }}</a>
+</div>
+{% endblock %}

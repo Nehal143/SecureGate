@@ -1,0 +1,44 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}Two-factor authentication{% endblock %}
+{% block page_title %}Two-factor authentication{% endblock %}
+{% block app_content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Authenticator app</h3>
+      {% if current_user.totp_enabled %}
+        <p><span class="badge badge-soft-success">Enabled</span></p>
+        <p class="text-secondary">Sign-in asks for a 6-digit code from your authenticator app. You have <strong>{{ recovery_left }}</strong> unused recovery code(s).</p>
+        <hr>
+        <h4 class="h6">Turn off two-factor authentication</h4>
+        <form method="post" action="{{ url_for('user.disable_2fa') }}" data-confirm="Turn off two-factor authentication for this account?">
+          {{ csrf() }}
+          {{ field(disable_form.password, "", "current-password") }}
+          {{ field(disable_form.code, "123456 or recovery code", "one-time-code", "", "text", "20") }}
+          <button class="btn btn-outline-danger" type="submit"><i class="fa-solid fa-ban"></i> Disable 2FA</button>
+        </form>
+      {% else %}
+        <p><span class="badge badge-soft-warning">Off</span></p>
+        <p class="text-secondary">Add a second step to sign-in. Works with Google Authenticator, Microsoft Authenticator, Authy and 1Password.</p>
+        <a class="btn btn-neon" href="{{ url_for('user.setup_2fa') }}"><i class="fa-solid fa-qrcode"></i> Set up two-factor authentication</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sg-card h-100">
+      <h3 class="card-title">Recovery codes</h3>
+      {% if current_user.totp_enabled %}
+        <p class="text-secondary">Each code works once if you lose your phone. Generating a new set invalidates the old codes.</p>
+        <form method="post" action="{{ url_for('user.regenerate_codes') }}" data-confirm="Replace all existing recovery codes with a new set?">
+          {{ csrf() }}
+          {{ field(regen_form.password, "", "current-password") }}
+          <button class="btn btn-outline-neon" type="submit"><i class="fa-solid fa-rotate"></i> Generate new recovery codes</button>
+        </form>
+      {% else %}
+        <p class="text-secondary mb-0">Recovery codes are created when you enable two-factor authentication.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import field, timestamp %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}Profile settings{% endblock %}
+{% block app_content %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="sg-card">
+      <h3 class="card-title">Your details</h3>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.full_name, "", "name") }}
+        <div class="mb-3">
+          <label class="form-label" for="username-ro">Username</label>
+          <input class="form-control" id="username-ro" value="{{ current_user.username }}" disabled>
+          <div class="form-text">Usernames cannot be changed.</div>
+        </div>
+        {{ field(form.email, "", "email") }}
+        {{ field(form.current_password, "Only if you change your email", "current-password") }}
+        <button class="btn btn-neon" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save changes</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="sg-card">
+      <h3 class="card-title">Account details</h3>
+      <dl class="info-list mb-0">
+        <dt>Role</dt><dd>{{ current_user.role|capitalize }}</dd>
+        <dt>Member since</dt><dd>{{ timestamp(current_user.created_at) }}</dd>
+        <dt>Last sign-in</dt><dd>{{ timestamp(current_user.last_login_at) }}</dd>
+        <dt>Password changed</dt><dd>{{ timestamp(current_user.password_changed_at) }}</dd>
+        <dt>Two-factor</dt><dd>{{ 'Enabled' if current_user.totp_enabled else 'Not enabled' }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "app_layout.html" %}
+{% from "_macros.html" import field %}
+{% block title %}Set up two-factor authentication{% endblock %}
+{% block page_title %}Set up two-factor authentication{% endblock %}
+{% block app_content %}
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="sg-card h-100">
+      <h3 class="card-title">1. Scan the QR code</h3>
+      <p class="text-secondary">Open your authenticator app, choose <em>Add account</em> and scan this code.</p>
+      <div class="qr-box"><img src="{{ qr }}" width="220" height="220" alt="QR code for your authenticator app"></div>
+      <p class="small text-secondary mt-3 mb-1">Cannot scan? Enter this key manually (time-based):</p>
+      <code class="secret-key">{{ secret }}</code>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="sg-card h-100">
+      <h3 class="card-title">2. Confirm with a code</h3>
+      <p class="text-secondary">Enter the 6-digit code your app shows now. Two-factor sign-in turns on only after this succeeds.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.code, "123456", "one-time-code", "", "numeric", "6") }}
+        <button class="btn btn-neon" type="submit"><i class="fa-solid fa-check"></i> Verify and enable</button>
+        <a class="btn btn-link text-secondary" href="{{ url_for('user.security') }}">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

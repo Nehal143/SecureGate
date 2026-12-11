@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Secure sign-in and registration{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block shell %}
+{% include "_navbar.html" %}
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <h1 class="hero-title">Sign-in that defends itself.</h1>
+          <p class="hero-lead">SecureGate locks an account after three wrong passwords, asks for a one-time code on every login, and writes each event to an audit log you can search.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-neon btn-lg" href="{{ url_for('auth.register') }}">Create an account</a>
+            <a class="btn btn-outline-neon btn-lg" href="{{ url_for('auth.login') }}">Sign in</a>
+          </div>
+          <p class="small text-secondary mt-3 mb-0">Administrators sign in through the <a href="{{ url_for('auth.admin_login') }}">admin portal</a>.</p>
+        </div>
+        <div class="col-lg-6">
+          <div class="pipeline-card" aria-label="Sign-in checks, run in order">
+            <div class="pipeline-head"><span>Sign-in checks, in order</span><span class="pipeline-status">Session issued</span></div>
+            <ol class="pipeline">
+              <li><i class="fa-solid fa-gauge-simple-high"></i><div><strong>Rate limit</strong><small>10 attempts per minute per address</small></div></li>
+              <li><i class="fa-solid fa-key"></i><div><strong>Password hash check</strong><small>scrypt, constant-time comparison</small></div></li>
+              <li><i class="fa-solid fa-lock"></i><div><strong>Lockout guard</strong><small>3 failures = locked for 15 minutes</small></div></li>
+              <li><i class="fa-solid fa-mobile-screen"></i><div><strong>One-time code</strong><small>TOTP from an authenticator app</small></div></li>
+              <li><i class="fa-solid fa-id-badge"></i><div><strong>Signed session</strong><small>HttpOnly cookie, ends after 15 idle minutes</small></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container py-5" id="controls">
+    <h2 class="section-title">What is protected, and how</h2>
+    <div class="row g-3 mt-1">
+      {% for icon, title, text in [
+        ('fa-fingerprint', 'Password storage', 'Salted scrypt hashes. No plaintext password or reset token is ever stored.'),
+        ('fa-user-lock', 'Account lockout', 'Failed passwords and failed codes both count toward the three-attempt limit.'),
+        ('fa-qrcode', 'Two-factor login', 'Scan a QR code with Google Authenticator. Eight single-use recovery codes cover a lost phone.'),
+        ('fa-envelope-circle-check', 'Password recovery', 'Reset links are random, expire in 30 minutes and work once.'),
+        ('fa-bug-slash', 'Injection defence', 'SQLAlchemy bound parameters, escaped templates and a strict content security policy.'),
+        ('fa-user-shield', 'Role-based access', 'Admin pages check the role on the server. Everyone else sees an access-denied page.')
+      ] %}
+      <div class="col-md-6 col-lg-4">
+        <div class="sg-card feature h-100">
+          <i class="fa-solid {{ icon }} feature-icon"></i>
+          <h3>{{ title }}</h3>
+          <p class="mb-0 text-secondary">{{ text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="container pb-5" id="how">
+    <div class="sg-card band">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-7">
+          <h2 class="section-title">Every action leaves a record</h2>
+          <p class="text-secondary mb-0">Sign-ins, lockouts, password changes, 2FA changes and admin actions are stored with the time, address and browser. Users see their own history; administrators can search everything and unlock or deactivate accounts.</p>
+        </div>
+        <div class="col-lg-5">
+          <div class="log-sample" aria-hidden="true">
+            <div><span class="t">09:14:02</span> <span class="badge badge-soft-warning">warning</span> login_failed</div>
+            <div><span class="t">09:14:09</span> <span class="badge badge-soft-warning">warning</span> login_failed</div>
+            <div><span class="t">09:14:15</span> <span class="badge badge-soft-danger">critical</span> account_locked</div>
+            <div><span class="t">09:29:40</span> <span class="badge badge-soft-info">info</span> account_unlocked</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer py-4">
+  <div class="container d-flex flex-wrap justify-content-between gap-2 small text-secondary">
+    <span>SecureGate - university cybersecurity project</span>
+    <span>Flask, SQLAlchemy, PyOTP, Bootstrap 5</span>
+  </div>
+</footer>
+{% endblock %}
